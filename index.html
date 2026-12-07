@@ -4,6 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Elongación después de la clase</title>
+<meta name="theme-color" content="#4b2aa0">
+<meta name="description" content="Rutinas de elongación paso a paso con cronómetro y guía de cada ejercicio.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Elongación">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light;--bg:#f3f5fa;--fg:#101828;--muted:#566075;--card:#ffffff;--line:#dde2ee;--accent:#4b2aa0;--on:#ffffff;--soft:#ece7fa;--ok:#0f766e}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0e1320;--fg:#eef1f8;--muted:#a3adc2;--card:#171e30;--line:#2a3350;--accent:#ab8cff;--on:#12072e;--soft:#2a2050;--ok:#5eead4}}
@@ -273,7 +283,20 @@ function drawPlan(){
   $('sum').textContent='≈ '+Math.round(plan.reduce((a,p)=>a+secs(p),0)/60)+' min';
   $('startBtn').hidden=started;
 }
+/* pantalla encendida mientras corre el cronómetro (si el navegador lo permite) */
+let wl=null,wlBusy=false;
+async function wakeOn(){
+  if(wl||wlBusy||!('wakeLock' in navigator))return;
+  wlBusy=true;
+  try{wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null;});}catch(e){wl=null;}
+  wlBusy=false;
+  if(!running)wakeOff();
+}
+function wakeOff(){try{wl&&wl.release();}catch(e){}wl=null;}
+function syncWake(){running?wakeOn():wakeOff();}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syncWake();});
 function drawPlayer(){
+  syncWake();
   const el=$('player');
   if(!started&&!done){el.hidden=true;return;}
   el.hidden=false;
@@ -368,6 +391,7 @@ $('enter').addEventListener('click',check);
 $('pw').addEventListener('keydown',e=>{if(e.key==='Enter')check();});
 try{if(sessionStorage.getItem('eibOk')==='1')unlock();}catch(e){}
 refresh();
+if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});}
 </script>
 </body>
 </html>
