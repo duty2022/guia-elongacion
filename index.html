@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Elongación después de la clase</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light;--bg:#f3f5fa;--fg:#101828;--muted:#566075;--card:#ffffff;--line:#dde2ee;--accent:#4b2aa0;--on:#ffffff;--soft:#ece7fa;--ok:#0f766e}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0e1320;--fg:#eef1f8;--muted:#a3adc2;--card:#171e30;--line:#2a3350;--accent:#ab8cff;--on:#12072e;--soft:#2a2050;--ok:#5eead4}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0e1320;--fg:#eef1f8;--muted:#a3adc2;--card:#171e30;--line:#2a3350;--accent:#ab8cff;--on:#12072e;--soft:#2a2050;--ok:#5eead4}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body:has(#sheet[open]){overflow:hidden}
+.wrap{max-width:640px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:clamp(28px,8vw,40px);line-height:1.05;letter-spacing:-.02em;margin:8px 0 10px;font-weight:800}
+h2{font-size:17px;margin:0 0 4px}
+.lead{color:var(--muted);margin:0 0 20px;max-width:46ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 14px}
+.hint{color:var(--muted);font-size:14px;margin:0 0 12px}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.seg{border:1.5px solid var(--line);background:transparent;border-radius:10px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.seg span{font-size:13px;color:var(--muted)}
+.seg[aria-pressed="true"]{border-color:var(--accent);background:var(--soft)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:transparent;border-radius:999px;padding:8px 14px;font-size:15px}
+.chip[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:var(--on);font-weight:600}
+ol{list-style:none;margin:0;padding:0}
+li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+li:first-child{border-top:0}
+li .z{display:block;font-size:13px;color:var(--muted)}
+li .d{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--muted);font-size:14px}
+li.on{background:var(--soft);margin:0 -10px;padding:10px;border-radius:8px;border-top-color:transparent}
+li.done b{text-decoration:line-through;color:var(--muted)}
+.mini{border:1.5px solid var(--accent);background:transparent;color:var(--accent);border-radius:999px;padding:4px 14px;font-size:14px;font-weight:700}
+.sum{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.sum strong{font-size:22px}
+.btn{width:100%;border:0;border-radius:12px;background:var(--accent);color:var(--on);font-weight:700;font-size:17px;padding:14px;margin-top:12px}
+.btn.alt{background:transparent;color:var(--fg);border:1.5px solid var(--line);margin-top:0}
+.player{border:2px solid var(--accent);text-align:center}
+.player .z{color:var(--muted);font-size:14px}
+.player h2{font-size:24px;margin:2px 0 6px}
+.time{font-size:clamp(72px,26vw,120px);font-weight:800;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums;margin:10px 0 2px}
+.side{display:inline-block;background:var(--soft);border-radius:999px;padding:3px 12px;font-size:14px;margin-bottom:8px}
+.tip{max-width:40ch;margin:0 auto 14px;color:var(--muted)}
+.ctl{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:8px}
+.bar{height:6px;background:var(--line);border-radius:3px;margin:0 0 14px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent)}
+.note{font-size:13px;color:var(--muted);margin-top:18px}
+@media (prefers-reduced-motion:no-preference){.bar i{transition:width .4s}}
+
+/* imagen del ejercicio (fondo blanco fijo: las ilustraciones son sobre blanco) */
+.pimg{display:block;width:100%;height:clamp(150px,32vh,230px);object-fit:contain;background:#fff;border-radius:12px;border:1px solid var(--line);margin:0 0 12px}
+
+/* ficha "Cómo se hace" */
+#sheet{padding:0;border:0;background:var(--card);color:var(--fg);width:100%;max-width:640px;max-height:92vh;max-height:92dvh;margin:auto auto 0;border-radius:20px 20px 0 0;overflow:auto;overscroll-behavior:contain}
+@media (min-width:700px){#sheet{margin:auto;border-radius:20px}}
+#sheet::backdrop{background:rgba(8,12,24,.6)}
+.sh-in{padding:0 18px calc(22px + env(safe-area-inset-bottom,0px))}
+.sh-head{position:sticky;top:0;z-index:1;background:var(--card);display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:16px 0 10px}
+.sh-head h2{font-size:22px;line-height:1.2;margin:0}
+.sh-head .z{font-size:13px;color:var(--muted)}
+.x{flex:none;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);background:transparent;font-size:18px;line-height:1}
+.sh-img{height:clamp(190px,40vh,340px)}
+.sec h3{font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:18px 0 6px}
+.sec p{margin:0}
+.steps{counter-reset:s}
+.steps li,.avoid li{display:flex;justify-content:flex-start;align-items:flex-start;gap:10px;border:0;padding:5px 0}
+.steps li::before{counter-increment:s;content:counter(s);flex:none;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--on);font-size:13px;font-weight:700;display:grid;place-items:center;margin-top:2px}
+.avoid{list-style:none;margin:0;padding:0}
+.avoid li::before{content:"✕";flex:none;width:24px;text-align:center;color:#c62828;font-weight:700}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .avoid li::before{color:#ff8a80}}
+
+.gate{max-width:440px;margin:0 auto;padding:20px 16px 48px;text-align:center}
+.cover{display:block;width:auto;height:auto;max-width:100%;max-height:62vh;max-height:62dvh;border-radius:16px;border:1px solid var(--line);margin:0 auto 18px}
+.gate .card{text-align:left}
+.gate input{width:100%;font:inherit;font-size:22px;letter-spacing:.3em;text-align:center;padding:12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--fg)}
+.gate input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.err{color:#c62828;min-height:1.4em;margin:8px 0 0;font-size:14px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .err{color:#ff8a80}}
+</style>
+</head>
+<body>
+<section class="gate" id="gate">
+  <img class="cover" alt="Portada: Guía completa de elongación, Escuela Internacional de Baile (eib)" src="img/portada.webp" width="900" height="1350">
+  <div class="card">
+    <h2>Código de acceso</h2>
+    <p class="hint">Ingresá el código para abrir la guía y la rutina paso a paso.</p>
+    <input id="pw" type="password" inputmode="numeric" autocomplete="off" maxlength="12" aria-label="Código de acceso">
+    <p class="err" id="err" role="alert"></p>
+    <button class="btn" id="enter" type="button">Entrar</button>
+  </div>
+</section>
+<main class="wrap" id="app" hidden>
+  <h1>Elongá después de bailar</h1>
+  <p class="lead">Elegí cuánto tiempo tenés y qué predominó en la clase. Armo tu rutina de pies a cuello y te guío paso a paso.</p>
+
+  <section class="card">
+    <h2>Tiempo disponible</h2>
+    <div class="row" id="dur"></div>
+  </section>
+
+  <section class="card">
+    <h2>¿Qué predominó en la clase?</h2>
+    <p class="hint">Marcá los que apliquen. Cada uno suma las zonas que más trabajaron.</p>
+    <div class="chips" id="types"></div>
+  </section>
+
+  <section class="card">
+    <div class="sum"><h2>Tu rutina</h2><strong id="sum"></strong></div>
+    <p class="hint" style="margin:0 0 6px">Tocá “Ver” para ver cómo se hace cada ejercicio.</p>
+    <ol id="plan"></ol>
+    <button class="btn" data-act="start" id="startBtn">Empezar paso a paso</button>
+  </section>
+
+  <section class="card player" id="player" hidden></section>
+
+  <p class="note">Guía informativa, no reemplaza a un profesional. Molestia intensa pero tolerable, sí; dolor agudo, hormigueo o adormecimiento, no: soltá la posición. Respirá lento y sin rebotes.</p>
+</main>
+
+<dialog id="sheet" aria-labelledby="shT"></dialog>
+
+<script>
+const TYPES=[['saltos','Saltos e impacto'],['fuerte','Trabajo fuerte de piernas'],['piso','Cortados, peso al piso'],['potencia','Potencia y bajadas profundas'],['pasos','Pasos rápidos y giros'],['caderas','Caderas y torso'],['brazos','Brazos y hombros']];
+const DUR=[['Express','5 min'],['Estándar','10 a 12 min'],['Larga','20 a 25 min']];
+/* d = segundos por [express, estándar, larga]; s = por lado; b = base (siempre, si d>0); t = tipos de clase que lo activan */
+const S=[
+{n:'Caminar y respirar profundo',z:'Enfriar',d:[60,90,120],b:1,t:[],img:'caminar',
+ alt:'Mujer caminando erguida, con el pecho abierto, mientras respira profundo',
+ tip:'Bajá las pulsaciones antes de sentarte a estirar. Inhalá por la nariz y exhalá lento.',
+ pasos:['Caminá a paso tranquilo, con el pecho abierto y los hombros relajados.','Inhalá por la nariz contando 4 pasos.','Exhalá lento por la boca contando 6 pasos.','Dejá los brazos sueltos y que el ritmo cardíaco vaya bajando.'],
+ sentir:'Que la respiración se aquiete y el cuerpo se afloje de a poco.',
+ evitar:['Quedarte quieta de golpe apenas termina la clase.','Respirar corto y alto, solo con el pecho.'],
+ facil:'Si te mareás, caminá más despacio y alargá solo la exhalación.'},
+{n:'Planta del pie con pelota',z:'Pies',d:[0,30,40],s:1,t:['saltos','pasos','fuerte'],img:'planta-pie',
+ alt:'Mujer sentada en una silla con la planta de un pie sobre una pelota pequeña, rodándola hacia adelante',
+ tip:'Rodá una pelota pequeña bajo el pie con presión cómoda.',
+ pasos:['Sentate derecha en una silla, con los pies apoyados en el piso.','Poné una pelota pequeña bajo la planta de un pie.','Rodala despacio del talón hacia los dedos y de vuelta.','Si encontrás un punto sensible, frená ahí y respirá unos segundos.'],
+ sentir:'Un masaje firme pero agradable en toda la planta del pie.',
+ evitar:['Apretar tanto que el dolor sea agudo.','Rodar rápido, sin sentir la zona.'],
+ facil:'Cargá menos peso sobre la pelota. Sirve una pelota de tenis o una pelotita blanda.'},
+{n:'Empeine de rodillas',z:'Pies',d:[0,0,30],t:['saltos','pasos'],img:'empeine',
+ alt:'Mujer arrodillada, sentada sobre los talones con los empeines apoyados en el piso y las manos adelante',
+ tip:'De rodillas con el empeine apoyado, sentate suave sobre los talones. Salí despacio si molesta la rodilla.',
+ pasos:['Arrodillate sobre una colchoneta con los empeines apoyados en el piso y los dedos hacia atrás.','Apoyá las manos en el piso para sostener parte del peso.','Sentate hacia los talones de a poco, hasta sentir el tirón en el empeine.','Mantené respirando lento y salí despacio.'],
+ sentir:'Estiramiento en la parte de arriba del pie y en el tobillo.',
+ evitar:['Dejarte caer de golpe con todo el peso.','Seguir si sentís dolor en las rodillas.'],
+ facil:'Poné una toalla enrollada bajo los tobillos o quedate más arriba, sin apoyar todo el peso.'},
+{n:'Gemelos en la pared',z:'Piernas',d:[30,40,45],s:1,b:1,t:['saltos','fuerte','pasos'],img:'gemelos',
+ alt:'Mujer con las manos apoyadas en la pared, una pierna estirada atrás con el talón en el piso',
+ tip:'Talón apoyado atrás y rodilla estirada. Para el sóleo, flexioná un poco la rodilla.',
+ pasos:['Parate frente a la pared (o la barra), con las manos apoyadas a la altura del pecho.','Llevá una pierna atrás, con el talón en el piso y la rodilla estirada.','Flexioná la rodilla de adelante e inclinate hacia la pared hasta sentir el tirón en la pantorrilla de atrás.','Para sentirlo más abajo (sóleo), flexioná un poco la rodilla de atrás. Mantené y cambiá de lado.'],
+ sentir:'Tirón en la pantorrilla de la pierna de atrás.',
+ evitar:['Levantar el talón de atrás.','Dejar que la punta del pie de atrás gire hacia afuera.'],
+ facil:'Acercá el pie de atrás a la pared para bajar la intensidad.'},
+{n:'Cuádriceps',z:'Muslos',d:[0,30,40],s:1,b:1,t:['saltos','fuerte','piso','potencia'],img:'cuadriceps',
+ alt:'Mujer de pie, apoyada en la pared con una mano, llevando un talón hacia el glúteo',
+ tip:'De pie, talón hacia el glúteo, sin arquear la zona lumbar.',
+ pasos:['De pie, apoyá una mano en la pared o en la barra para el equilibrio.','Flexioná una rodilla y agarrá el pie (o el tobillo) con la mano del mismo lado.','Llevá el talón hacia el glúteo, con las rodillas juntas.','Metele la pelvis hacia adelante con el abdomen activo. Mantené y cambiá de lado.'],
+ sentir:'Estiramiento en el frente del muslo.',
+ evitar:['Arquear la zona lumbar.','Abrir la rodilla hacia afuera.'],
+ facil:'Si no llegás al pie, usá una toalla o una banda alrededor del tobillo.'},
+{n:'Estocada baja (flexores de cadera)',z:'Cadera',d:[30,45,60],s:1,b:1,t:['piso','potencia','pasos'],img:'estocada',
+ alt:'Mujer en estocada baja con la rodilla de atrás apoyada, el torso erguido y las manos sobre el muslo de adelante',
+ tip:'Rodilla trasera apoyada, pelvis hacia adelante y abdomen activo.',
+ pasos:['Arrodillate sobre una colchoneta y llevá un pie adelante, con la rodilla sobre el tobillo.','Apoyá las manos en el muslo de adelante, con el torso erguido.','Llevá la pelvis suavemente hacia adelante, con el abdomen activo.','Mantené respirando y cambiá de lado.'],
+ sentir:'Estiramiento en el frente de la cadera de la pierna de atrás.',
+ evitar:['Arquear la espalda baja.','Que la rodilla de adelante pase de la punta del pie.'],
+ facil:'Poné una toalla doblada bajo la rodilla de atrás o hacé el movimiento más corto.'},
+{n:'Isquiotibiales con banda o sentado',z:'Muslos',d:[30,45,60],s:1,b:1,t:['fuerte','potencia'],img:'isquios',
+ alt:'Mujer sentada en el piso con una pierna estirada, inclinada hacia adelante agarrando el pie',
+ tip:'Espalda larga: llevá el pecho hacia las piernas, no la cabeza a las rodillas.',
+ pasos:['Sentate en el piso con una pierna estirada y la otra flexionada hacia un costado.','Alargá la espalda y llevá el pecho hacia la pierna estirada.','Agarrá el pie, el tobillo o la espinilla (o una banda alrededor del pie), sin redondear la espalda.','Mantené respirando y cambiá de lado.'],
+ sentir:'Tirón en la parte de atrás del muslo.',
+ evitar:['Encorvar la espalda para llegar más lejos.','Rebotar para ganar rango.'],
+ facil:'Doblá un poco la rodilla estirada o usá una banda para no forzar.'},
+{n:'Mariposa (aductores)',z:'Cadera',d:[0,45,60],b:1,t:['piso','potencia','caderas'],img:'mariposa',
+ alt:'Mujer sentada con las plantas de los pies juntas y las rodillas abiertas hacia los costados',
+ tip:'Plantas juntas. Dejá que las rodillas bajen solas, sin empujarlas.',
+ pasos:['Sentate con las plantas de los pies juntas y las rodillas abiertas.','Agarrá los pies y mantené la espalda larga.','Dejá que las rodillas bajen solas con la gravedad, sin empujarlas.','Si querés más, inclinate hacia adelante desde la cadera, con la espalda larga.'],
+ sentir:'Estiramiento en la cara interna de los muslos.',
+ evitar:['Empujar las rodillas con las manos o los codos.','Redondear la espalda.'],
+ facil:'Alejá los pies de la ingle o sentate sobre un almohadón o una toalla doblada.'},
+{n:'Apertura de cadera con telitas',z:'Cadera',d:[0,0,45],t:['piso','potencia'],img:'telitas',
+ alt:'Mujer en cuatro apoyos con las rodillas sobre telitas deslizantes, abriendo las rodillas hacia los costados',
+ tip:'En cuatro apoyos, deslizá las rodillas hacia afuera de a poco, con la espalda larga.',
+ pasos:['Poné las rodillas sobre las telitas deslizantes y las manos bajo los hombros, en cuatro apoyos.','Deslizá las rodillas hacia los costados, despacio, hasta sentir el estiramiento.','Mantené la espalda larga y el abdomen activo, sin hundir la cintura.','Volvé a juntar controlando el movimiento.'],
+ sentir:'Estiramiento en la cara interna de los muslos y la cadera.',
+ evitar:['Abrir de golpe o más allá de lo cómodo.','Dejar que se hunda la espalda baja.'],
+ facil:'Abrí menos. Sin telitas, probá con un paño sobre piso liso o con las rodillas apoyadas sobre un almohadón.'},
+{n:'Gato-vaca',z:'Columna',d:[0,30,45],t:['caderas','pasos','piso','potencia','fuerte'],img:'gato-vaca',
+ alt:'Mujer en cuatro apoyos sobre una colchoneta, con el pecho abierto y la mirada al frente (posición vaca)',
+ tip:'Alterná lento: inhalá abriendo el pecho (vaca), exhalá redondeando la espalda (gato).',
+ pasos:['En cuatro apoyos: manos bajo los hombros y rodillas bajo las caderas.','Inhalá: abrí el pecho, mirá hacia adelante y dejá que la panza baje (vaca).','Exhalá: empujá el piso con las manos, redondeá la espalda y mirá hacia el ombligo (gato).','Alterná lento, al ritmo de tu respiración.'],
+ sentir:'Un movimiento suave y continuo a lo largo de toda la columna.',
+ evitar:['Ir rápido y sin respirar.','Cargar todo el peso en las muñecas: empujá el piso con las palmas abiertas.'],
+ facil:'Hacé el movimiento más corto. Si las rodillas molestan, poné una toalla doblada debajo.'},
+{n:'Paloma con apoyo',z:'Cadera',d:[0,0,45],s:1,t:['caderas'],img:'paloma',
+ alt:'Mujer en postura de paloma: una pierna doblada adelante, la otra estirada atrás, torso erguido',
+ tip:'Poné un cojín bajo la cadera para no cargar la rodilla.',
+ pasos:['Desde cuatro apoyos, llevá una rodilla adelante y apoyá la espinilla en el piso, flexionada.','Estirá la otra pierna hacia atrás, con el empeine en el piso.','Si la cadera de adelante no llega al piso, poné una toalla o un almohadón debajo.','Mantené el torso erguido (o inclinate hacia adelante si querés más), respirá y cambiá de lado.'],
+ sentir:'Estiramiento profundo en el glúteo y la cadera de la pierna de adelante.',
+ evitar:['Cargar la rodilla: si duele ahí, salí de la posición.','Girar la pelvis hacia un costado.'],
+ facil:'Hacé la Figura 4 acostada, que es más suave para las rodillas.'},
+{n:'Figura 4 (glúteos)',z:'Glúteos',d:[30,45,60],s:1,b:1,t:['pasos','caderas','potencia','piso'],img:'figura4',
+ alt:'Mujer acostada boca arriba, abrazando una rodilla hacia el pecho con el tobillo cruzado',
+ tip:'Acostada, tobillo sobre la rodilla opuesta y tirá del muslo hacia el pecho.',
+ pasos:['Acostate boca arriba con las rodillas flexionadas.','Cruzá un tobillo sobre la rodilla contraria, formando un 4.','Agarrá atrás del muslo de la pierna de abajo y acercala al pecho.','Dejá la cabeza y los hombros relajados en el piso. Mantené y cambiá de lado.'],
+ sentir:'Estiramiento en el glúteo de la pierna cruzada y alivio en la zona lumbar.',
+ evitar:['Levantar la cabeza y los hombros del piso.','Forzar la rodilla hacia afuera.'],
+ facil:'Dejá el pie de abajo apoyado en el piso y tirá solo hasta donde sientas estiramiento.'},
+{n:'Rotación acostada',z:'Columna',d:[0,30,40],s:1,b:1,t:['caderas','pasos'],img:'rotacion',
+ alt:'Mujer acostada boca arriba con los brazos abiertos y las rodillas flexionadas caídas hacia un costado',
+ tip:'Rodillas hacia un costado con los hombros apoyados en el piso.',
+ pasos:['Acostate boca arriba con los brazos abiertos en cruz.','Flexioná las rodillas y llevalas juntas hacia un costado, hasta donde puedas.','Intentá que los dos hombros sigan apoyados en el piso.','Respirá lento, volvé al centro y cambiá de lado.'],
+ sentir:'Una torsión suave en la zona lumbar y a los costados del torso.',
+ evitar:['Forzar las rodillas hasta el piso.','Despegar el hombro del piso.'],
+ facil:'Poné un almohadón bajo las rodillas o rotá menos.'},
+{n:'Hombros con compañera',z:'Hombros',d:[0,0,30],s:1,t:['brazos'],img:'hombros',
+ alt:'Dos mujeres frente a frente, en postura abierta, estirando un brazo cruzado frente al pecho',
+ tip:'Frente a tu compañera, con las piernas separadas. Cruzá un brazo y sostenelo con la otra mano.',
+ pasos:['Parate frente a tu compañera, a un paso de distancia, con las piernas separadas y las rodillas apenas flexionadas.','Cruzá un brazo estirado frente al pecho y sostenelo con la otra mano.','Mantené el pecho abierto y los hombros lejos de las orejas.','Respirá lento, mantené y cambiá de brazo.'],
+ sentir:'Estiramiento en la parte de atrás del hombro y la espalda alta.',
+ evitar:['Subir el hombro hacia la oreja.','Girar el torso para ayudarte a llegar.'],
+ facil:'Si no tenés compañera, hacelo igual de pie. Si te cuesta, cruzá el brazo más bajo.'},
+{n:'Espalda con apoyo (dorsal)',z:'Espalda alta',d:[0,0,40],t:['brazos'],img:'dorsal',
+ alt:'Mujer inclinada hacia adelante con la espalda larga y las manos apoyadas en el respaldo de una silla',
+ tip:'Manos en una silla o en la barra, cadera hacia atrás y pecho hacia el piso.',
+ pasos:['Parate a un paso de una silla (o de la barra), con los pies al ancho de la cadera.','Apoyá las manos en el respaldo e inclinate llevando la cadera hacia atrás.','Dejá la espalda larga y el pecho bajando hacia el piso, con los brazos estirados.','Soltá la cabeza entre los brazos y respirá hacia la espalda. Si querés, sumá inclinaciones de cuello suaves.'],
+ sentir:'Estiramiento entre los omóplatos y a los costados de la espalda, y atrás de los muslos.',
+ evitar:['Redondear la espalda.','Bloquear las rodillas: dejalas apenas flexionadas.'],
+ facil:'Doblá más las rodillas o subí las manos a una superficie más alta.'},
+{n:'Piernas arriba',z:'Cierre',d:[0,0,90],t:['saltos'],img:'piernas-arriba',
+ alt:'Mujer acostada boca arriba con los brazos al costado y las piernas estiradas hacia el techo',
+ tip:'Acostada, piernas hacia el techo. Respirá lento y soltá el peso.',
+ pasos:['Acostate boca arriba, con los brazos al costado del cuerpo.','Subí las piernas hacia el techo, estiradas o con las rodillas apenas flexionadas.','Mantené la zona lumbar apoyada en el piso.','Respirá lento y soltá el peso de las piernas.'],
+ sentir:'Piernas livianas y descanso en la zona lumbar.',
+ evitar:['Arquear la espalda baja.','Aguantar hasta cansarte: si se agotan, bajá y descansá.'],
+ facil:'Flexioná las rodillas y sostené los muslos con las manos.'},
+{n:'Postura del niño',z:'Cierre',d:[30,45,60],b:1,t:['piso','potencia','caderas'],img:'nino',
+ alt:'Mujer arrodillada, sentada sobre los talones con el torso hacia adelante y los brazos estirados en el piso',
+ tip:'Brazos al frente y respiración hacia la espalda baja.',
+ pasos:['De rodillas, sentate sobre los talones y llevá el torso hacia adelante.','Estirá los brazos al frente, apoyados en el piso.','Apoyá la frente en el piso o en un almohadón.','Respirá hacia la espalda baja y sentí cómo se ensancha con cada inhalación.'],
+ sentir:'Alargamiento de la espalda y descanso total.',
+ evitar:['Forzar la cola hacia los talones si molesta la rodilla.','Contener la respiración.'],
+ facil:'Abrí un poco las rodillas o poné un almohadón entre los muslos y las pantorrillas.'}
+];
+let dur=1,sel=new Set(),plan=[],cur=0,side=1,left=0,running=false,started=false,done=false,tm=null,resume=false;
+const $=id=>document.getElementById(id);
+const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+const secs=p=>p.d*(p.s.s?2:1);
+const src=s=>'img/'+s.img+'.webp';
+
+function build(){
+  const base=[],extra=[];
+  S.forEach(s=>{
+    const m=s.t.filter(x=>sel.has(x)).length,d=s.d[dur];
+    if(s.b){ if(d>0) base.push({s,d}); }
+    else if(m>0) extra.push({s,d:d||30,m});
+  });
+  extra.sort((a,b)=>b.m-a.m||S.indexOf(a.s)-S.indexOf(b.s));
+  plan=base.concat(extra.slice(0,[2,4,6][dur])).sort((a,b)=>S.indexOf(a.s)-S.indexOf(b.s));
+}
+function drawControls(){
+  $('dur').innerHTML=DUR.map((d,i)=>`<button class="seg" data-dur="${i}" aria-pressed="${i===dur}"><b>${d[0]}</b><span>${d[1]}</span></button>`).join('');
+  $('types').innerHTML=TYPES.map(t=>`<button class="chip" data-type="${t[0]}" aria-pressed="${sel.has(t[0])}">${t[1]}</button>`).join('');
+}
+function drawPlan(){
+  $('plan').innerHTML=plan.map((p,i)=>`<li class="${started&&i===cur?'on':''}${(started&&i<cur)||done?' done':''}"><div><b>${p.s.n}</b><span class="z">${p.s.z}</span></div><div class="d"><span>${p.d} s${p.s.s?' por lado':''}</span><button class="mini" data-ver="${S.indexOf(p.s)}" aria-label="Ver cómo se hace: ${p.s.n}">Ver</button></div></li>`).join('');
+  $('sum').textContent='≈ '+Math.round(plan.reduce((a,p)=>a+secs(p),0)/60)+' min';
+  $('startBtn').hidden=started;
+}
+function drawPlayer(){
+  const el=$('player');
+  if(!started&&!done){el.hidden=true;return;}
+  el.hidden=false;
+  if(done){el.innerHTML='<h2>¡Listo!</h2><p class="tip">Terminaste tu elongación. Tomá agua y dejá descansar el cuerpo.</p><button class="btn" data-act="stop">Volver a la rutina</button>';return;}
+  const p=plan[cur],idx=S.indexOf(p.s);
+  el.innerHTML=`<div class="bar"><i style="width:${Math.round(cur/plan.length*100)}%"></i></div>
+  <div class="z">${p.s.z} · paso ${cur+1} de ${plan.length}</div>
+  <h2>${p.s.n}</h2>
+  <img class="pimg" src="${src(p.s)}" alt="${p.s.alt}" style="margin-top:8px">
+  ${p.s.s?`<span class="side">Lado ${side} de 2</span>`:''}
+  <div class="time" id="time" aria-live="off">${fmt(left)}</div>
+  <p class="tip">${p.s.tip}</p>
+  <button class="btn alt" data-ver="${idx}" style="margin:0 0 8px">Cómo se hace</button>
+  <div class="ctl"><button class="btn alt" data-act="prev">Anterior</button><button class="btn" data-act="pause" style="margin-top:0">${running?'Pausar':'Seguir'}</button><button class="btn alt" data-act="next">Siguiente</button></div>
+  <button class="btn alt" data-act="stop" style="margin-top:8px">Terminar</button>`;
+  const nx=plan[cur+1]; if(nx){const im=new Image();im.src=src(nx.s);}
+}
+function refresh(){build();drawControls();drawPlan();drawPlayer();}
+function go(i){
+  if(i<0)i=0;
+  if(i>=plan.length){running=false;started=false;done=true;clearInterval(tm);return;}
+  cur=i;side=1;left=plan[i].d;
+}
+function buzz(){try{navigator.vibrate&&navigator.vibrate(200)}catch(e){}}
+function tick(){
+  if(!running)return;
+  left--;
+  if(left<=0){
+    buzz();
+    const p=plan[cur];
+    if(p.s.s&&side<2){side=2;left=p.d;}else go(cur+1);
+    drawPlan();drawPlayer();
+  }else{
+    const t=$('time'); if(t)t.textContent=fmt(left);
+  }
+}
+function stop(){clearInterval(tm);running=false;started=false;done=false;drawPlan();drawPlayer();}
+
+/* ficha "Cómo se hace" */
+const sheet=$('sheet');
+function sheetHTML(i,paused){
+  const s=S[i],it=plan.find(x=>x.s===s);
+  return `<div class="sh-in">
+  <div class="sh-head"><div><div class="z">${s.z}</div><h2 id="shT">${s.n}</h2></div><button class="x" data-act="close" aria-label="Cerrar">✕</button></div>
+  ${paused?'<p class="hint">Pausé el cronómetro. Sigue cuando cierres la ficha.</p>':''}
+  <img class="pimg sh-img" src="${src(s)}" alt="${s.alt}">
+  ${it?`<span class="side">En tu rutina: ${it.d} s${s.s?' por lado':''}</span>`:''}
+  <div class="sec"><h3>Cómo hacerlo</h3><ol class="steps">${s.pasos.map(x=>`<li><span>${x}</span></li>`).join('')}</ol></div>
+  <div class="sec"><h3>Qué deberías sentir</h3><p>${s.sentir}</p></div>
+  <div class="sec"><h3>Evitá</h3><ul class="avoid">${s.evitar.map(x=>`<li><span>${x}</span></li>`).join('')}</ul></div>
+  <div class="sec"><h3>Si te cuesta o molesta</h3><p>${s.facil}</p></div>
+  <p class="note">Respirá lento y sin rebotes. Dolor agudo, hormigueo o adormecimiento: soltá la posición.</p>
+  <button class="btn alt" data-act="close" style="margin-top:14px">Cerrar</button></div>`;
+}
+function openSheet(i){
+  resume=running;
+  if(running){running=false;drawPlayer();}
+  sheet.innerHTML=sheetHTML(i,resume);
+  sheet.showModal();
+  sheet.scrollTop=0;
+}
+sheet.addEventListener('close',()=>{
+  if(resume&&started){running=true;drawPlayer();}
+  resume=false;
+});
+sheet.addEventListener('click',e=>{if(e.target===sheet)sheet.close();});
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.ver!==undefined){openSheet(+b.dataset.ver);}
+  else if(b.dataset.act==='close'){sheet.close();}
+  else if(b.dataset.dur!==undefined){stop();dur=+b.dataset.dur;refresh();}
+  else if(b.dataset.type){stop();sel.has(b.dataset.type)?sel.delete(b.dataset.type):sel.add(b.dataset.type);refresh();}
+  else if(b.dataset.act==='start'){started=true;done=false;running=true;go(0);clearInterval(tm);tm=setInterval(tick,1000);drawPlan();drawPlayer();$('player').scrollIntoView({behavior:'smooth',block:'start'});}
+  else if(b.dataset.act==='pause'){running=!running;drawPlayer();}
+  else if(b.dataset.act==='next'){go(cur+1);drawPlan();drawPlayer();}
+  else if(b.dataset.act==='prev'){go(cur-1);drawPlan();drawPlayer();}
+  else if(b.dataset.act==='stop'){stop();}
+});
+
+/* acceso */
+const HASH='ebf3844c9596e90664f4922348a9e9a6d07fa4cf06c4d80c5e6c04d8c6e3b895';
+async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}
+function unlock(){$('gate').hidden=true;$('app').hidden=false;window.scrollTo(0,0);}
+async function check(){
+  let ok=false;
+  try{ok=(await sha($('pw').value.trim()))===HASH;}catch(e){ok=false;}
+  if(ok){try{sessionStorage.setItem('eibOk','1');}catch(e){}unlock();}
+  else{$('err').textContent='Código incorrecto. Revisalo e intentá de nuevo.';$('pw').select();}
+}
+$('enter').addEventListener('click',check);
+$('pw').addEventListener('keydown',e=>{if(e.key==='Enter')check();});
+try{if(sessionStorage.getItem('eibOk')==='1')unlock();}catch(e){}
+refresh();
+</script>
+</body>
+</html>
