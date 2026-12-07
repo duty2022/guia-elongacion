@@ -84,8 +84,14 @@ li.done b{text-decoration:line-through;color:var(--muted)}
 .avoid li::before{content:"✕";flex:none;width:24px;text-align:center;color:#c62828;font-weight:700}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .avoid li::before{color:#ff8a80}}
 
+.inst{display:flex;align-items:center;gap:12px;background:var(--soft);border:1.5px solid var(--accent);border-radius:14px;padding:12px;margin:0 0 14px;text-align:left}
+.inst img{flex:none;width:48px;height:48px;border-radius:12px}
+.inst div{flex:1;font-size:14px;line-height:1.35}
+.inst b{display:block;font-size:16px}
+.inst .mini{flex:none;background:var(--accent);color:var(--on)}
+.inst .x{width:32px;height:32px;font-size:14px;border-color:transparent;color:var(--muted)}
 .gate{max-width:440px;margin:0 auto;padding:20px 16px 48px;text-align:center}
-.cover{display:block;width:auto;height:auto;max-width:100%;max-height:62vh;max-height:62dvh;border-radius:16px;border:1px solid var(--line);margin:0 auto 18px}
+.cover{display:block;width:auto;height:auto;max-width:100%;max-height:48vh;max-height:48dvh;border-radius:16px;border:1px solid var(--line);margin:0 auto 18px}
 .gate .card{text-align:left}
 .gate input{width:100%;font:inherit;font-size:22px;letter-spacing:.3em;text-align:center;padding:12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--fg)}
 .gate input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
@@ -96,6 +102,7 @@ li.done b{text-decoration:line-through;color:var(--muted)}
 <body>
 <section class="gate" id="gate">
   <img class="cover" alt="Portada: Guía completa de elongación, Escuela Internacional de Baile (eib)" src="img/portada.webp" width="900" height="1350">
+  <div class="inst" hidden></div>
   <div class="card">
     <h2>Código de acceso</h2>
     <p class="hint">Ingresá el código para abrir la guía y la rutina paso a paso.</p>
@@ -106,6 +113,7 @@ li.done b{text-decoration:line-through;color:var(--muted)}
 </section>
 <main class="wrap" id="app" hidden>
   <h1>Elongá después de bailar</h1>
+  <div class="inst" hidden></div>
   <p class="lead">Elegí cuánto tiempo tenés y qué predominó en la clase. Armo tu rutina de pies a cuello y te guío paso a paso.</p>
 
   <section class="card">
@@ -375,7 +383,35 @@ document.addEventListener('click',e=>{
   else if(b.dataset.act==='next'){go(cur+1);drawPlan();drawPlayer();}
   else if(b.dataset.act==='prev'){go(cur-1);drawPlan();drawPlayer();}
   else if(b.dataset.act==='stop'){stop();}
+  else if(b.dataset.act==='install'){doInstall();}
+  else if(b.dataset.act==='instno'){instNo=true;try{sessionStorage.setItem('eibInstNo','1');}catch(x){}drawInstall();}
 });
+
+/* instalar la app: botón en Android/escritorio, instrucciones en iPhone */
+let dip=null,instDone=false;
+const UA=navigator.userAgent;
+const isStandalone=()=>(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+const isIOS=/iphone|ipad|ipod/i.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const isSafariIOS=isIOS&&/safari/i.test(UA)&&!/crios|fxios|edgios|opios|gsa\//i.test(UA);
+let instNo=false;try{instNo=sessionStorage.getItem('eibInstNo')==='1';}catch(e){}
+function drawInstall(){
+  let h='';
+  if(!isStandalone()&&!instDone&&!instNo){
+    const ic='<img src="icons/icon-192.png" alt="" width="48" height="48">',cl='<button class="x" data-act="instno" aria-label="Ocultar">✕</button>';
+    if(dip)h=ic+'<div><b>Instalá la app</b>Quedará en tu pantalla de inicio y funciona sin internet.</div><button class="mini" data-act="install">Instalar</button>'+cl;
+    else if(isIOS&&isSafariIOS)h=ic+'<div><b>Instalá la app en tu iPhone</b>Tocá <b style="display:inline">Compartir</b> (el cuadrado con la flecha hacia arriba) y elegí <b style="display:inline">Agregar a pantalla de inicio</b>.</div>'+cl;
+    else if(isIOS)h=ic+'<div><b>Para instalar la app</b>Abrí este link en <b style="display:inline">Safari</b>, tocá Compartir y elegí Agregar a pantalla de inicio.</div>'+cl;
+  }
+  document.querySelectorAll('.inst').forEach(e=>{e.innerHTML=h;e.hidden=!h;});
+}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;drawInstall();});
+window.addEventListener('appinstalled',()=>{dip=null;instDone=true;drawInstall();});
+async function doInstall(){
+  if(!dip)return;
+  const e=dip;dip=null;
+  try{await e.prompt();await e.userChoice;}catch(x){}
+  drawInstall();
+}
 
 /* acceso */
 const HASH='ebf3844c9596e90664f4922348a9e9a6d07fa4cf06c4d80c5e6c04d8c6e3b895';
@@ -390,6 +426,7 @@ async function check(){
 $('enter').addEventListener('click',check);
 $('pw').addEventListener('keydown',e=>{if(e.key==='Enter')check();});
 try{if(sessionStorage.getItem('eibOk')==='1')unlock();}catch(e){}
+drawInstall();
 refresh();
 if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});}
 </script>
